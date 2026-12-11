@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+
+# CIFAR-10 dataset
+data/
+
+# Generated models and weights
+*.pth
+*.onnx
+onnx_weights/
+
+# Generated inference data and references
+*.bin
+
+# Compiled executables
+cnn_inference
+cnn_inference_validated
+conv1_test
+conv2_test
+maxpool1_test
+maxpool2_test
+fc1_test
+fc2_test
+
+# Earlier unrelated experiments
+build/
+src/
+kernels/
+images/
+results/
+torch_opencl_matmul.py
+matmul*.asm
+
+# Editor and OS files
+.vscode/
+.DS_Store
