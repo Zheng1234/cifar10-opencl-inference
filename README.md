@@ -6,7 +6,7 @@ The project trains a CNN on CIFAR-10, exports its trained parameters, and execut
 
 The goal is to implement and understand the complete inference path rather than relying on a prebuilt inference runtime.
 
-[![OpenCL CI](https://github.com/Zheng1234/haswell-gpu-image/actions/workflows/ci.yml/badge.svg)](https://github.com/Zheng1234/haswell-gpu-image/actions/workflows/ci.yml)
+[![OpenCL CI](https://github.com/Zheng1234/cifar10-opencl-inference/actions/workflows/ci.yml/badge.svg)](https://github.com/Zheng1234/cifar10-opencl-inference/actions/workflows/ci.yml)
 
 ## Network Architecture
 

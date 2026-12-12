@@ -29,7 +29,13 @@ jobs:
       run: |
         g++ -O2 -std=c++17 cnn_inference.cpp -o cnn_inference \
           $(pkg-config --cflags --libs OpenCL)
-
+    - name: Diagnose PoCL environment
+      run: |
+        poclcc --version || true
+        clang --version || true
+        llvm-config --version || true
+        clinfo -l
+        dpkg -l | grep -E 'pocl|llvm|clang'
     - name: Run numerical validation on PoCL
       run: |
         ./cnn_inference input.bin cpu
