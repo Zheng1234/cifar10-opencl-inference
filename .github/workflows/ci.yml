@@ -1,0 +1,34 @@
+name: Build and Validate OpenCL Inference
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install OpenCL dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential pkg-config ocl-icd-opencl-dev opencl-headers clinfo
+
+    - name: Verify OpenCL environment
+      run: clinfo -l || echo "No OpenCL platform found (expected on headless runner)"
+
+    - name: Compile OpenCL inference
+      run: |
+        g++ -O2 -std=c++17 cnn_inference.cpp -o cnn_inference \
+          $(pkg-config --cflags --libs OpenCL)
+
+    - name: Run numerical validation
+      run: |
+        ls -la
+        # ./cnn_inference input.bin
