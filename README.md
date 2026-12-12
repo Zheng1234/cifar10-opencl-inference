@@ -1,10 +1,12 @@
 # CIFAR-10 CNN with Custom OpenCL Inference
 
-A complete image-classification pipeline combining PyTorch model training with custom C++ and OpenCL inference.
+A complete image-classification pipeline combining PyTorch model training with custom C++17 and OpenCL inference.
 
-The project trains a CNN on CIFAR-10, exports its trained parameters, and runs the network through six custom OpenCL kernels on an Intel Haswell integrated GPU.
+The project trains a CNN on CIFAR-10, exports its trained parameters, and executes the network through six custom OpenCL kernels on Intel Haswell integrated graphics or an OpenCL CPU device.
 
 The goal is to implement and understand the complete inference path rather than relying on a prebuilt inference runtime.
+
+[![OpenCL CI](https://github.com/Zheng1234/haswell-gpu-image/actions/workflows/ci.yml/badge.svg)](https://github.com/Zheng1234/haswell-gpu-image/actions/workflows/ci.yml)
 
 ## Network Architecture
 
@@ -35,8 +37,10 @@ The CNN contains 545,098 trainable parameters.
 | PyTorch | 2.6.0 (CPU build) |
 | ONNX | 1.23.2 |
 | OpenCL | 1.2 |
+| GPU OpenCL runtime | Beignet Gen OCL |
+| CPU OpenCL runtime | PoCL |
 
-The implementation was developed and tested using the legacy Beignet Gen OCL driver on Haswell hardware. The runtime setup is hardware- and driver-specific.
+The GPU implementation was developed and tested using the legacy Beignet Gen OCL driver on Haswell hardware. PoCL provides a separate CPU execution path using the same OpenCL kernels.
 
 ## Dependencies and Setup
 
@@ -47,7 +51,13 @@ sudo apt update
 sudo apt install build-essential pkg-config ocl-icd-opencl-dev opencl-headers
 ```
 
-A working OpenCL runtime and compatible driver are also required.
+For CPU OpenCL execution and testing with PoCL:
+
+```bash
+sudo apt install pocl-opencl-icd
+```
+
+A compatible OpenCL runtime is required. GPU execution requires a compatible GPU driver; CPU execution can use PoCL.
 
 ### Python environment
 
@@ -97,29 +107,56 @@ g++ -O2 -std=c++17 cnn_inference.cpp -o cnn_inference \
 
 ### Run
 
-For the Beignet runtime setup used during development:
+Select the OpenCL device at runtime:
 
 ```bash
-LD_LIBRARY_PATH="$HOME/Downloads/beignet-stage/lib/beignet:/usr/lib/x86_64-linux-gnu" \
-    ./cnn_inference input.bin
+# Intel Haswell GPU
+./cnn_inference input.bin gpu
+
+# PoCL CPU
+./cnn_inference input.bin cpu
 ```
 
-The program loads model parameters, initializes OpenCL, builds and executes all six kernels, and compares the resulting logits against the PyTorch reference.
+If no device argument is provided, the program defaults to GPU selection.
 
-## Numerical Validation
+The program loads model parameters, initializes the selected OpenCL device, builds and executes all six kernels, and compares the resulting logits against the PyTorch reference.
 
-Each of the six OpenCL kernels was tested against its corresponding PyTorch reference output.
+## Cross-Device Numerical Validation
 
-Example integrated result using CIFAR-10 test image index 0:
+The same C++ inference application and six OpenCL kernels have been validated on two different OpenCL implementations.
 
-| Metric | Result |
-|---|---:|
-| Maximum absolute logit error | 2.5034e-06 |
-| RMSE | 1.14357e-06 |
-| GPU prediction | Cat (class 3) |
-| PyTorch prediction | Cat (class 3) |
+### Tested environments
 
-All six CNN stages executed successfully on the GPU, with close numerical agreement against PyTorch.
+| Environment | OpenCL implementation | Device | Result |
+|---|---|---|---|
+| Local GPU | Intel Gen OCL (Beignet) | Intel HD Graphics Haswell GT2 | PASS |
+| Local CPU | PoCL | Intel Core i7-4510U | PASS |
+| GitHub Actions | PoCL | Ubuntu 22.04 CPU runner | PASS |
+
+### Numerical results
+
+Results using the same CIFAR-10 test image (`input.bin`, test image index 0):
+
+| Metric | Intel Haswell GPU | PoCL CPU |
+|---|---:|---:|
+| Maximum absolute logit error | 2.5034e-06 | 2.26498e-06 |
+| RMSE | 1.14357e-06 | 1.03513e-06 |
+| Prediction | Cat (class 3) | Cat (class 3) |
+| Validation | PASS | PASS |
+
+The numerical acceptance threshold is `1e-4`. Both implementations produce errors substantially below this threshold and agree with the PyTorch prediction.
+
+### Continuous Integration
+
+GitHub Actions automatically:
+
+1. Installs OpenCL development dependencies and the PoCL runtime.
+2. Compiles the C++ inference application.
+3. Executes the complete CNN pipeline using PoCL.
+4. Compares the ten output logits against the PyTorch reference.
+5. Checks numerical error and prediction agreement.
+
+The CI workflow validates CPU OpenCL execution. Intel GPU execution and GPU-specific behavior are validated separately on the local Haswell system.
 
 ## Project Scope
 
@@ -127,8 +164,10 @@ This project focuses on:
 
 - Understanding CNN inference at the operator level.
 - Implementing convolution, max pooling, and fully connected layers using OpenCL.
-- Managing model parameters and intermediate tensors in a C++ GPU inference pipeline.
-- Validating GPU results against a PyTorch reference implementation.
+- Managing model parameters and intermediate tensors in a C++ inference pipeline.
+- Supporting runtime selection between OpenCL CPU and GPU devices.
+- Validating numerical results against a PyTorch reference implementation.
+- Automating CPU OpenCL validation through GitHub Actions.
 
 The emphasis is on implementation and numerical correctness, not performance benchmarking.
 
