@@ -13,22 +13,23 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Install OpenCL dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y build-essential pkg-config ocl-icd-opencl-dev opencl-headers clinfo
+        sudo apt-get install -y build-essential pkg-config ocl-icd-opencl-dev opencl-headers clinfo pocl-opencl-icd
 
-    - name: Verify OpenCL environment
-      run: clinfo -l || echo "No OpenCL platform found (expected on headless runner)"
+    - name: Verify OpenCL CPU device
+      run: |
+        clinfo -l
+        clinfo | grep -i "Portable Computing Language"
 
     - name: Compile OpenCL inference
       run: |
         g++ -O2 -std=c++17 cnn_inference.cpp -o cnn_inference \
           $(pkg-config --cflags --libs OpenCL)
 
-    - name: Run numerical validation
+    - name: Run numerical validation on PoCL
       run: |
-        ls -la
-        # ./cnn_inference input.bin
+        ./cnn_inference input.bin cpu

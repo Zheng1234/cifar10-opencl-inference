@@ -37,3 +37,8 @@ matmul*.asm
 # Editor and OS files
 .vscode/
 .DS_Store
+# Tracked inference test assets
+!input.bin
+!fc2_reference.bin
+!onnx_weights/
+!onnx_weights/*.bin
