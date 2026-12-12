@@ -29,13 +29,24 @@ jobs:
       run: |
         g++ -O2 -std=c++17 cnn_inference.cpp -o cnn_inference \
           $(pkg-config --cflags --libs OpenCL)
-    - name: Diagnose PoCL environment
+    - name: Diagnose PoCL LLVM configuration
       run: |
-        poclcc --version || true
-        clang --version || true
-        llvm-config --version || true
-        clinfo -l
-        dpkg -l | grep -E 'pocl|llvm|clang'
+        echo "PoCL library:"
+        POCL_LIB=$(ldconfig -p | awk '/libpocl\.so/{print $NF; exit}')
+        echo "$POCL_LIB"
+
+        echo "PoCL linked libraries:"
+        ldd "$POCL_LIB" | grep -E 'LLVM|clang'
+
+        echo "LLVM tools:"
+        for v in 11 13 14 15; do
+          if command -v llvm-config-$v >/dev/null 2>&1; then
+            llvm-config-$v --version
+          fi
+        done
+
+        echo "OpenCL device:"
+        clinfo | grep -E 'Device Name|Driver Version|Device Version'
     - name: Run numerical validation on PoCL
       run: |
         ./cnn_inference input.bin cpu
