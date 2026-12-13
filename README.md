@@ -131,18 +131,28 @@ The same C++ inference application and six OpenCL kernels have been validated on
 |---|---|---|---|
 | Local GPU | Intel Gen OCL (Beignet) | Intel HD Graphics Haswell GT2 | PASS |
 | Local CPU | PoCL | Intel Core i7-4510U | PASS |
-| GitHub Actions | PoCL | Ubuntu 22.04 CPU runner | PASS |
+| GitHub Actions | PoCL | Ubuntu 24.04 CPU runner | PASS |
 
-### Numerical results
+### Numerical comparison
 
-Results using the same CIFAR-10 test image (`input.bin`, test image index 0):
+All cross-device comparisons use the same CIFAR-10 test image (index 0), generated as `input.bin`, and the same PyTorch reference logits stored in `fc2_reference.bin`.
 
-| Metric | Intel Haswell GPU | PoCL CPU |
-|---|---:|---:|
-| Maximum absolute logit error | 2.5034e-06 | 2.26498e-06 |
-| RMSE | 1.14357e-06 | 1.03513e-06 |
-| Prediction | Cat (class 3) | Cat (class 3) |
-| Validation | PASS | PASS |
+| Class | Intel GPU | Local Intel CPU | PyTorch |
+|---|---:|---:|---:|
+| Cat | 4.09128 | 4.09128 | 4.09128 |
+| Dog | 1.94269 | 1.94269 | 1.94269 |
+| Ship | 3.29401 | 3.29401 | 3.29401 |
+
+The numerical results demonstrate close agreement between the custom OpenCL implementation and PyTorch across the tested devices.
+
+The validation checks both:
+
+- **Prediction match:** The predicted CIFAR-10 class must match PyTorch.
+- **Numerical match:** The maximum absolute difference between the ten logits must remain within the specified tolerance.
+
+GitHub Actions automatically installs PoCL, compiles the inference program, executes all six CNN stages on the AMD EPYC CPU, and performs numerical validation against the same reference.
+
+The CI workflow validates CPU execution. Intel GPU execution is validated locally on the Haswell hardware.
 
 The numerical acceptance threshold is `1e-4`. Both implementations produce errors substantially below this threshold and agree with the PyTorch prediction.
 
