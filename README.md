@@ -137,6 +137,13 @@ The same C++ inference application and six OpenCL kernels have been validated on
 
 All cross-device comparisons use the same CIFAR-10 test image (index 0), generated as `input.bin`, and the same PyTorch reference logits stored in `fc2_reference.bin`.
 
+- Input: input.bin, generated from test image index 0.
+- GPU: Intel Haswell.
+- Local CPU: Intel i7-4510U / PoCL.
+- CI CPU: AMD EPYC 7763 / PoCL.
+- Reference: PyTorch logits from the same input.
+All cross-device comparisons use the same CIFAR-10 test image (index 0) and the same PyTorch reference logits.
+
 | Class | Intel GPU | Local Intel CPU | PyTorch |
 |---|---:|---:|---:|
 | Cat | 4.09128 | 4.09128 | 4.09128 |
