@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout repository
@@ -20,6 +20,12 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y build-essential pkg-config ocl-icd-opencl-dev opencl-headers clinfo pocl-opencl-icd
 
+    - name: Verify PoCL and LLVM versions
+      run: |
+        dpkg-query -W pocl-opencl-icd libpocl2
+        POCL_LIB=$(ldconfig -p | awk '/libpocl\.so/{print $NF; exit}')
+        ldd "$POCL_LIB" | grep -E 'LLVM|clang'
+        clinfo -l
     - name: Verify OpenCL CPU device
       run: |
         clinfo -l
